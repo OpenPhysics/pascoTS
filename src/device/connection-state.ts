@@ -8,11 +8,7 @@
  * Connection states for the device
  */
 export type ConnectionState =
-  | 'disconnected'
-  | 'connecting'
-  | 'connected'
-  | 'disconnecting'
-  | 'reconnecting';
+  'disconnected' | 'connecting' | 'connected' | 'disconnecting' | 'reconnecting';
 
 /**
  * State transition event

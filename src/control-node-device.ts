@@ -18,7 +18,7 @@ import { validateNonEmptyString, validateNumber } from './utils/validation.js';
 
 /**
  * Servo control type.
- * - 'standard': Position-based servo (0-180 degrees)
+ * - 'standard': Position-based servo (-90 to 90 degrees)
  * - 'continuous': Continuous rotation servo (speed -100 to 100)
  * - 0: Turn servo off
  */

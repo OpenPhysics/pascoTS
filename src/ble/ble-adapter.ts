@@ -18,7 +18,7 @@
  *   isAvailable(): boolean { ... }
  * }
  *
- * const device = new PASCOBLEDevice({ adapter: new MyCustomAdapter() });
+ * const device = new PASCOBLEDevice(new MyCustomAdapter());
  * ```
  */
 

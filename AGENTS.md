@@ -131,9 +131,13 @@ Use the specific error classes from `src/errors.ts` (`InvalidParameter`, `Device
 
 ## Testing
 
-Unit tests live in `tests/` and run with Vitest in Node (`npm test`). They cover decoding, binary and math helpers, and `connectById`. BLE-dependent code can be tested without hardware by passing a fake `BLEAdapterBase` to the `PASCOBLEDevice` constructor (see `tests/connect-by-id.test.ts`). Browser-level behavior (the Web Bluetooth picker, real sensor data) still needs manual testing with a physical device.
+Unit tests live in `tests/` and run with Vitest in Node (`npm test`). They cover measurement decoding, binary and math helpers, connection handling (`connectById` and cleanup after failures), protocol responses and timeouts, sensor initialization, and `PascoBot`. BLE-dependent code can be tested without hardware by passing a fake `BLEAdapterBase` to the `PASCOBLEDevice` constructor (see `tests/connect-by-id.test.ts`). Browser-level behavior (the Web Bluetooth picker, real sensor data) still needs manual testing with a physical device.
 
 ## Releasing
+
+Use one of the two paths below for a given version. If both run for the same version, the second publish fails because that version already exists on npm.
+
+### Manual publish
 
 ```bash
 npm version patch   # bumps version, commits, tags
@@ -141,7 +145,23 @@ npm publish         # prepublishOnly runs the build (tsc + alias rewrite)
 git push --follow-tags
 ```
 
-Before publishing, confirm `grep -rn "from '@/" dist` finds nothing. npm requires 2FA; if `npm publish` fails with `EOTP`, re-run only `npm publish` rather than `npm version` again. The [pasco-BLE-examples](https://github.com/OpenPhysics/pasco-BLE-examples) importmaps pin an exact version and should be bumped after a release.
+Before publishing, confirm `grep -rn "from '@/" dist` finds nothing. npm requires 2FA; if `npm publish` fails with `EOTP`, re-run only `npm publish` rather than `npm version` again.
+
+### Automated publish from a GitHub Release
+
+Push the version bump and tag, then publish a GitHub Release for that tag. This triggers `.github/workflows/release.yml`:
+
+```bash
+npm version patch   # bumps version, commits, tags
+git push --follow-tags
+gh release create "v$(node -p 'require("./package.json").version')" --generate-notes
+```
+
+The workflow runs lint, type checking, tests, and the build, then runs `npm publish --provenance --access public` using npm Trusted Publishing. This requires a trusted publisher on npm for this repository's `release.yml` workflow and its `production` environment. If a run fails, re-run the failed jobs rather than `npm version` again.
+
+### After a release
+
+The [pasco-BLE-examples](https://github.com/OpenPhysics/pasco-BLE-examples) importmaps pin an exact version and should be bumped after a release.
 
 ## File Organization
 

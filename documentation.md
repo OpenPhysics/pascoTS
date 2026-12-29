@@ -12,7 +12,7 @@
 - [BLE Communication](#ble-communication)
 - [Device Initialization](#device-initialization)
 - [Data Decoding Pipeline](#data-decoding-pipeline)
-- [Platform Adapters](#platform-adapters)
+- [Web Bluetooth Adapter](#web-bluetooth-adapter)
 - [Control Node Specifics](#control-node-specifics)
 
 ---
@@ -213,7 +213,8 @@ console.log(support);
 // {
 //   supported: false,
 //   secureContext: true,
-//   message: "Web Bluetooth API is not available. Firefox does not support Web Bluetooth...",
+//   level: "not-supported",
+//   message: "Web Bluetooth API is not available in this browser. Firefox does not support Web Bluetooth...",
 //   browser: "Firefox"
 // }
 ```
@@ -221,13 +222,19 @@ console.log(support);
 ### BrowserSupport Interface
 
 ```typescript
+type SupportLevel = 'not-supported' | 'likely-supported' | 'available';
+
 interface BrowserSupport {
   supported: boolean;      // Whether Web Bluetooth is available
-  secureContext: boolean;  // Whether page is served over HTTPS
+  secureContext: boolean;  // Whether page is served over HTTPS or localhost
+  level: SupportLevel;     // 'available' requires the async hardware check
   message: string;         // Human-readable status message
   browser: string | undefined;  // Detected browser name
+  bluetoothAvailable?: boolean; // Whether Bluetooth hardware is available (unset until checked)
 }
 ```
+
+`checkBrowserSupport()` reports at most `'likely-supported'` and leaves `bluetoothAvailable` unset. The async `checkBluetoothAvailability()` also checks for Bluetooth hardware and fills in `bluetoothAvailable` when it can determine that.
 
 ### Supported Browsers
 
@@ -299,25 +306,29 @@ PASCO devices use custom BLE UUIDs with this format:
 
 ### Synchronization with writeAwaitCallback
 
-BLE communication is asynchronous. The `writeAwaitCallback()` method ensures proper synchronization:
+BLE communication is asynchronous. `PASCOBLEDevice.writeAwaitCallback()` delegates to `ProtocolHandler` (`src/device/protocol-handler.ts`), which waits for the response that matches the command. Simplified:
 
 ```typescript
-async writeAwaitCallback(serviceId: number, command: number[]): Promise<void> {
-  // 1. Set up promise to wait for callback
-  const callbackPromise = new Promise((resolve, reject) => {
-    this._callbackResolve = resolve;
-    this._callbackReject = reject;
+// ProtocolHandler keeps pending requests in a Map keyed by `${serviceId}:${commandByte}`
+private _waiters = new Map<string, PendingResponse[]>();
+
+private _writeAwaitCallbackInternal(serviceId: number, command: number[], timeoutMs: number): Promise<void> {
+  const key = this._waiterKey(serviceId, command[0] ?? -1);
+
+  return new Promise((resolve, reject) => {
+    // 1. Register a waiter (with a timeout) before writing
+    const pending = { resolve, reject, timer };
+    this._enqueueWaiter(key, pending);
+
+    // 2. Write command to device; reject if the write fails
+    this._writeInternal(serviceId, command).catch(reject);
   });
-
-  // 2. Write command to device
-  await this.write(serviceId, command);
-
-  // 3. Wait for notification callback
-  await callbackPromise;
 }
 ```
 
-When a notification arrives, `_notifyCallback()` resolves the promise, allowing execution to continue.
+When a notification arrives, `ProtocolHandler._handleNotify()` first passes the payload to the device's notification handler. For a `0xC0` response, `_settleWaiter()` then takes the oldest waiter for the same service and echoed command byte. Status `0x00` resolves the promise, and any other status rejects it with a `CommunicationError`. A `0x82` plugin-detection response does not echo a command, so it settles a pending `CTRLNODE_CMD_DETECT_DEVICES` request. The promise is also rejected if no matching response arrives within the command timeout.
+
+`writeAwaitCallback()` retries failed attempts when retries are enabled, except for commands that move hardware or change outputs.
 
 ---
 
@@ -537,20 +548,23 @@ When sensors are plugged into the Control Node, it sends a callback with updated
 // Callback format: [0x82, sensorIdA_lo, sensorIdA_hi, sensorIdB_lo, sensorIdB_hi, ...]
 ```
 
-The `update_controlnode_plugin_sensor()` method processes this and reinitializes the sensor list.
+The library requests this response during connection setup, and `scanControlnodePlugins()` requests it again on demand. When it arrives on service 0, `_processDeviceResponse()` in `PASCOBLEDevice` passes it to `SensorManager.applyControlNodePlugins()`. `SensorManager` unpacks the 16-bit sensor IDs and reinitializes the sensor list through `SensorInitializer.initializeSensors()`.
 
 ### Stepper Motor Commands
 
-Stepper commands use this format:
+Stepper commands are 15 bytes. Each value is a 16-bit little-endian integer:
 ```typescript
 [0x37, 0x04, channel,
- speedA_lo, speedA_hi, accelA_lo, accelA_hi, distA_0, distA_1, distA_2, distA_3,
- speedB_lo, speedB_hi, accelB_lo, accelB_hi, distB_0, distB_1, distB_2, distB_3]
+ speedA_lo, speedA_hi, accelA_lo, accelA_hi, distA_lo, distA_hi,
+ speedB_lo, speedB_hi, accelB_lo, accelB_hi, distB_lo, distB_hi]
 ```
 
-- Speed: deci-steps per second (960 steps = 360 degrees)
-- Acceleration: deci-steps per second squared
-- Distance: deci-steps (0 = continuous rotation)
+- Channel: 1 = stepper A, 2 = stepper B, 3 = both
+- Speed: deci-steps per second (10 deci-steps = 1 step), signed, limited to -19200 to 19200
+- Acceleration: deci-steps per second squared, unsigned, limited to 0 to 65535
+- Distance: whole steps (960 steps = 360 degrees), unsigned magnitude, limited to 0 to 65535. The sign of the speed sets the direction. 0 = continuous rotation.
+
+`_sendStepperCommand()` converts the caller's degrees, deg/s, and deg/s² into these units and rounds the result. For low-speed steppers (accessory ID 2502), all three values are multiplied by 6 before the limits are applied.
 
 ### Servo PWM Calculation
 

@@ -462,7 +462,7 @@ const current = await controlNode.readData('ServoCurrentOrd', 1);
 // USB output (on/off: 0 or 1)
 await controlNode.setPowerOut('A', 1, 'USB', 1);
 
-// Terminal output (PWM duty cycle: 0-100%)
+// Terminal output (power: -100 to 100 percent; negative values reverse polarity)
 await controlNode.setPowerOut('B', 2, 'terminal', 75);
 ```
 

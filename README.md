@@ -1,5 +1,5 @@
-[![npm](https://img.shields.io/npm/v/pasco-ble)](https://www.npmjs.com/package/pasco-ble)
-[![TypeScript](https://img.shields.io/badge/types-included-blue)](https://www.npmjs.com/package/pasco-ble)
+[![npm](https://img.shields.io/npm/v/@openphysics/pasco-ble)](https://www.npmjs.com/package/@openphysics/pasco-ble)
+[![TypeScript](https://img.shields.io/badge/types-included-blue)](https://www.npmjs.com/package/@openphysics/pasco-ble)
 [![Web Bluetooth](https://img.shields.io/badge/Web%20Bluetooth-required-blue)](https://developer.mozilla.org/en-US/docs/Web/API/Web_Bluetooth_API)
 
 # PASCO BLE Library
@@ -35,7 +35,7 @@ A TypeScript/JavaScript library for connecting to PASCO Wireless sensors **in we
 ### Installation
 
 ```bash
-npm install pasco-ble
+npm install @openphysics/pasco-ble
 ```
 
 **Requirements:**
@@ -53,16 +53,16 @@ The package is published as ES modules and depends on `mathjs`, so load it from 
 <script type="importmap">
 {
   "imports": {
-    "pasco-ble": "https://esm.sh/pasco-ble@0.3.70"
+    "@openphysics/pasco-ble": "https://esm.sh/@openphysics/pasco-ble@0.3.71"
   }
 }
 </script>
 <script type="module">
-  import { PASCOBLEDevice } from 'pasco-ble';
+  import { PASCOBLEDevice } from '@openphysics/pasco-ble';
 </script>
 ```
 
-Alternatively: `https://cdn.jsdelivr.net/npm/pasco-ble@0.3.70/+esm`. Importing `dist/index.js` directly from unpkg will **not** work, because the browser cannot resolve the `mathjs` import.
+Alternatively: `https://cdn.jsdelivr.net/npm/@openphysics/pasco-ble@0.3.71/+esm`. Importing `dist/index.js` directly from unpkg will **not** work, because the browser cannot resolve the `mathjs` import.
 
 ## Browser Compatibility
 
@@ -83,7 +83,7 @@ This library uses the **Web Bluetooth API**, which has limited browser support:
 ### Check Browser Support Programmatically
 
 ```typescript
-import { isWebBluetoothSupported } from 'pasco-ble';
+import { isWebBluetoothSupported } from '@openphysics/pasco-ble';
 
 if (!isWebBluetoothSupported()) {
   alert('Please use Chrome, Edge, or Opera to connect to sensors.');
@@ -129,7 +129,7 @@ For more detail (browser name, support level, and a user-facing message), use `c
   <div id="output"></div>
 
   <script type="module">
-    import { PASCOBLEDevice } from 'https://esm.sh/pasco-ble@0.3.70';
+    import { PASCOBLEDevice } from 'https://esm.sh/@openphysics/pasco-ble@0.3.71';
 
     document.getElementById('connect').onclick = async () => {
       const sensor = new PASCOBLEDevice();
@@ -165,7 +165,7 @@ For more detail (browser name, support level, and a user-facing message), use `c
   <div id="output"></div>
 
   <script type="module">
-    import { PASCOBLEDevice } from 'https://esm.sh/pasco-ble@0.3.70';
+    import { PASCOBLEDevice } from 'https://esm.sh/@openphysics/pasco-ble@0.3.71';
 
     const sensor = new PASCOBLEDevice();
     let reading = false;
@@ -199,7 +199,7 @@ For more detail (browser name, support level, and a user-facing message), use `c
 ### PASCOBLEDevice
 
 ```typescript
-import { PASCOBLEDevice } from 'pasco-ble';
+import { PASCOBLEDevice } from '@openphysics/pasco-ble';
 
 const device = new PASCOBLEDevice(options?);  // See Device Options
 
@@ -270,7 +270,7 @@ Streams end automatically when the device disconnects.
 ## Device Options
 
 ```typescript
-import { PASCOBLEDevice } from 'pasco-ble';
+import { PASCOBLEDevice } from '@openphysics/pasco-ble';
 
 const device = new PASCOBLEDevice({
   connectionTimeout: 10000,     // ms to wait for connection (default 10000)
@@ -290,7 +290,7 @@ The defaults are exported as `DEFAULT_DEVICE_OPTIONS`.
 All library errors extend `PASCOError` and carry an `ErrorCode`:
 
 ```typescript
-import { isPASCOError, isRetryableError, MeasurementNotFound } from 'pasco-ble';
+import { isPASCOError, isRetryableError, MeasurementNotFound } from '@openphysics/pasco-ble';
 
 try {
   await device.readData('Temprature');
@@ -318,7 +318,7 @@ try {
 ## Unit Conversion
 
 ```typescript
-import { convertUnit, getUnitGroup, getUnitsInGroup, getDefaultUnit } from 'pasco-ble';
+import { convertUnit, getUnitGroup, getUnitsInGroup, getDefaultUnit } from '@openphysics/pasco-ble';
 
 convertUnit(25, 'DegC', 'DegF');          // 77
 getUnitGroup('DegC');                     // 'Temperature'
@@ -353,7 +353,7 @@ This library provides a functionally equivalent API to [PASCO's official Python 
 The //code.Node features a 5x5 LED matrix, RGB LED, speaker, and various sensors.
 
 ```typescript
-import { CodeNodeDevice, Icons } from 'pasco-ble';
+import { CodeNodeDevice, Icons } from '@openphysics/pasco-ble';
 
 const codeNode = new CodeNodeDevice();
 const [node] = await codeNode.scan('//code.Node');   // Picker shows only //code.Nodes
@@ -395,7 +395,7 @@ const button = await codeNode.readData('Button1');
 `Icons` is also exported as `LEDIcons`. `getIcon()` and `getWord()` convert icons and text into LED coordinate lists.
 
 ```typescript
-import { Icons } from 'pasco-ble';
+import { Icons } from '@openphysics/pasco-ble';
 
 Icons.heart      Icons.heartSmall   Icons.smile
 Icons.sad        Icons.surprise     Icons.star
@@ -409,7 +409,7 @@ Icons.arrowBottomLeft Icons.arrowBottomRight Icons.alien
 The //control.Node can control stepper motors, servos, and power outputs, plus connect to plugin sensors.
 
 ```typescript
-import { ControlNodeDevice } from 'pasco-ble';
+import { ControlNodeDevice } from '@openphysics/pasco-ble';
 
 const controlNode = new ControlNodeDevice();
 const [node] = await controlNode.scan('//control.Node');
@@ -484,7 +484,7 @@ await controlNode.setSoundFrequency(440);  // 440 Hz
 High-level robotics interface for wheeled robots.
 
 ```typescript
-import { PascoBot } from 'pasco-ble';
+import { PascoBot } from '@openphysics/pasco-ble';
 
 const bot = new PascoBot();                  // A //control.Node-based robot
 const [node] = await bot.scan('//control.Node');
@@ -542,7 +542,7 @@ Live browser demos (force, motion, Smart Cart 3D, //code.Node, //control.Node, X
 ### 5. `Failed to resolve module specifier "mathjs"` or 400 errors from the CDN
 
 - Load the library from an ESM CDN (esm.sh or jsDelivr `+esm`), not raw `dist/index.js` (see [Using a CDN](#using-a-cdn-no-build-step))
-- Pin a version (`pasco-ble@0.3.70`) rather than relying on the latest
+- Pin a version (`@openphysics/pasco-ble@0.3.71`) rather than relying on the latest
 
 ## Development
 

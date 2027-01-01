@@ -9,7 +9,7 @@
  *
  * @example Implementing a custom adapter
  * ```typescript
- * import { BLEAdapterBase, BLEClientBase } from 'pasco-ble/internal';
+ * import { BLEAdapterBase, BLEClientBase } from '@openphysics/pasco-ble/internal';
  *
  * class MyCustomAdapter extends BLEAdapterBase {
  *   scan(nameFilters?: string[]): Promise<BLEDevice[]> { ... }

@@ -110,7 +110,7 @@ PASCO devices have three conceptual layers:
 
 The library uses a tiered export structure to separate stable public APIs from internal utilities:
 
-### Main API (`pasco-ble`)
+### Main API (`@openphysics/pasco-ble`)
 
 The main entry point exports stable, user-facing APIs:
 
@@ -146,10 +146,10 @@ import {
   // LED icons
   Icons,
   LEDIcons,
-} from 'pasco-ble';
+} from '@openphysics/pasco-ble';
 ```
 
-### Internal API (`pasco-ble/internal`)
+### Internal API (`@openphysics/pasco-ble/internal`)
 
 Advanced utilities for extension developers. These APIs may change between minor versions:
 
@@ -188,7 +188,7 @@ import {
   // Retry utilities
   withRetry,
   delay,
-} from 'pasco-ble/internal';
+} from '@openphysics/pasco-ble/internal';
 ```
 
 ---
@@ -200,7 +200,7 @@ import {
 The library provides utilities to check browser compatibility before attempting BLE operations:
 
 ```typescript
-import { checkBrowserSupport, isWebBluetoothSupported } from 'pasco-ble';
+import { checkBrowserSupport, isWebBluetoothSupported } from '@openphysics/pasco-ble';
 
 // Simple boolean check
 if (!isWebBluetoothSupported()) {

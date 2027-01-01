@@ -5,9 +5,9 @@
  * These are intended for advanced users building extensions or custom implementations.
  *
  * WARNING: These APIs are considered internal and may change between minor versions.
- * For stable APIs, use the main 'pasco-ble' import instead.
+ * For stable APIs, use the main '@openphysics/pasco-ble' import instead.
  *
- * @module pasco-ble/internal
+ * @module @openphysics/pasco-ble/internal
  */
 
 // ============================================================================

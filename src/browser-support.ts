@@ -72,7 +72,7 @@ function detectBrowser(): string | undefined {
  *
  * @example
  * ```typescript
- * import { checkBrowserSupport } from 'pasco-ble';
+ * import { checkBrowserSupport } from '@openphysics/pasco-ble';
  *
  * const support = checkBrowserSupport();
  *
@@ -166,7 +166,7 @@ export function checkBrowserSupport(): BrowserSupport {
  *
  * @example
  * ```typescript
- * import { isWebBluetoothSupported } from 'pasco-ble';
+ * import { isWebBluetoothSupported } from '@openphysics/pasco-ble';
  *
  * if (!isWebBluetoothSupported()) {
  *   console.error('Please use a supported browser (Chrome, Edge, or Opera)');
@@ -191,7 +191,7 @@ export function isWebBluetoothSupported(): boolean {
  *
  * @example
  * ```typescript
- * import { checkBluetoothAvailability } from 'pasco-ble';
+ * import { checkBluetoothAvailability } from '@openphysics/pasco-ble';
  *
  * const support = await checkBluetoothAvailability();
  *

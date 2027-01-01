@@ -5,7 +5,7 @@
  *
  * @example
  * ```typescript
- * import { PASCOBLEDevice, checkBrowserSupport } from 'pasco-ble';
+ * import { PASCOBLEDevice, checkBrowserSupport } from '@openphysics/pasco-ble';
  *
  * // Check browser compatibility first
  * const support = checkBrowserSupport();
